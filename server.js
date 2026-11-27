@@ -1,6 +1,7 @@
 
 
 // server.js 
+require('dotenv').config();
 
 const express = require('express');
 const mysql = require('mysql2');
@@ -13,8 +14,8 @@ const nodemailer = require('nodemailer');
 const transporter = nodemailer.createTransport({
     service: 'Gmail',
     auth: {
-        user: 'furutehieuvip@gmail.com', 
-        pass: 'sscboxptcycczios' 
+        user: process.env.MAIL_USER || '',
+        pass: process.env.MAIL_PASS || ''
     }
 });
 const app = express();
@@ -34,7 +35,7 @@ app.use(express.static(__dirname));
 const dbConfig = {
     host: process.env.DB_HOST || 'localhost',
     user: process.env.DB_USER || 'root',
-    password: process.env.DB_PASSWORD || '123456',
+    password: process.env.DB_PASSWORD || '',
     database: process.env.DB_NAME || 'VeSuKienDB',
     port: process.env.DB_PORT || 3306,
     charset: 'utf8mb4',
@@ -45,8 +46,8 @@ const dbConfig = {
     keepAliveInitialDelay: 10000
 };
 
-// TiDB Cloud Serverless bắt buộc kết nối bảo mật qua SSL
-if (process.env.DB_HOST && process.env.DB_HOST !== 'localhost') {
+// Bật SSL khi kết nối DB cloud (ví dụ TiDB Cloud Serverless) qua biến DB_SSL=true
+if (process.env.DB_SSL === 'true') {
     dbConfig.ssl = {
         minVersion: 'TLSv1.2',
         rejectUnauthorized: true
@@ -1363,7 +1364,7 @@ function sendPaymentSuccessEmail(maDonHang) {
 
         // 3. Cấu hình nội dung Email
         const mailOptions = {
-            from: 'Festicket Support <furutehieuvip@gmail.com>', // Email đã cấu hình ở đầu file
+            from: `Festicket Support <${process.env.MAIL_USER || 'no-reply@festicket.local'}>`,
             to: emailTo,
             subject: `[Festicket] Thanh toán thành công - Mã ĐH: ${userInfo.MaDonHangCode}`,
             html: `
@@ -1755,7 +1756,7 @@ app.post('/api/auth/forgot-password', (req, res) => {
             // 4. GỬI EMAIL THẬT VỚI OTP
             const mailOptions = {
                 to: email, 
-                from: 'Festicket Support <EMAIL_CỦA_BẠN@gmail.com>', // <--- THAY THẾ EMAIL CỦA BẠN
+                from: `Festicket Support <${process.env.MAIL_USER || 'no-reply@festicket.local'}>`,
                 subject: 'Mã OTP Đặt Lại Mật Khẩu Festicket',
                 html: `
                     <p>Xin chào,</p>
