@@ -12,7 +12,7 @@ services:
       - mysql_data:/var/lib/mysql
       - ./database.sql:/docker-entrypoint-initdb.d/database.sql:ro
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-p$$MYSQL_ROOT_PASSWORD"]
+      test: [ "CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-p$$MYSQL_ROOT_PASSWORD" ]
       interval: 5s
       timeout: 5s
       retries: 15
@@ -20,6 +20,7 @@ services:
 
   app:
     build: .
+    image: xuanhienit/festicket-app:v1
     container_name: festicket-app
     restart: unless-stopped
     depends_on:

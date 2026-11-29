@@ -102,15 +102,17 @@ const db = {
     }
 };
 
-// Kiểm tra kết nối Pool ban đầu
-pool.getConnection((err, conn) => {
-    if (err) {
-        console.error('❌ Lỗi kết nối DB (Pool):', err.message);
-    } else {
-        console.log('✅ Đã kết nối MySQL Connection Pool thành công!');
-        conn.release();
-    }
-});
+// Kiểm tra kết nối Pool ban đầu khi chạy server trực tiếp
+if (require.main === module) {
+    pool.getConnection((err, conn) => {
+        if (err) {
+            console.error('❌ Lỗi kết nối DB (Pool):', err.message);
+        } else {
+            console.log('✅ Đã kết nối MySQL Connection Pool thành công!');
+            conn.release();
+        }
+    });
+}
 
 
 
@@ -1854,9 +1856,13 @@ app.get(['/trangchu/trangchu.html', '/trangchu.html'], (req, res) => {
 
 
 const port = process.env.PORT || 3000;
-app.listen(port, () => {
-    console.log(`🚀 Server chạy tại http://localhost:${port}`);
-});
+if (require.main === module) {
+    app.listen(port, () => {
+        console.log(`🚀 Server chạy tại http://localhost:${port}`);
+    });
+}
+
+module.exports = { app, db, pool, isValidEmailBackend };
 
 
 
